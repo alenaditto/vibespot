@@ -1,0 +1,71 @@
+const MOSCOW = "Europe/Moscow";
+
+export function moscowDayKey(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: MOSCOW,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(iso));
+}
+
+export function formatWhen(iso: string, now = new Date()): string {
+  const when = new Intl.DateTimeFormat("ru-RU", {
+    timeZone: MOSCOW,
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+  const day = moscowDayKey(iso);
+  const today = moscowDayKey(now.toISOString());
+  const tomorrowDate = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const tomorrow = moscowDayKey(tomorrowDate.toISOString());
+  if (day === today) return `сегодня, ${when}`;
+  if (day === tomorrow) return `завтра, ${when}`;
+  return when;
+}
+
+export function formatDay(iso: string): string {
+  return new Intl.DateTimeFormat("ru-RU", {
+    timeZone: MOSCOW,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
+export function formatClock(iso: string): string {
+  return new Intl.DateTimeFormat("ru-RU", {
+    timeZone: MOSCOW,
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+export function plural(n: number, one: string, few: string, many: string): string {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+  return many;
+}
+
+export function placeLine(place?: { metro?: string; online?: boolean; label?: string }): string {
+  if (!place || place.online) return "Онлайн";
+  if (place.metro) return `м. ${place.metro}`;
+  return place.label || "Место уточняется";
+}
+
+export function yandexUrl(lon: number, lat: number): string {
+  return `https://yandex.ru/maps/?pt=${lon},${lat}&z=16`;
+}
+
+export function uid(prefix = "id"): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 8)}${Date.now().toString(36).slice(-3)}`;
+}
+
+export function cx(...parts: Array<string | false | null | undefined>): string {
+  return parts.filter(Boolean).join(" ");
+}

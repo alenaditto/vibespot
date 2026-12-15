@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --ink: #1c1917;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #f3ece4;
+  overscroll-behavior: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app-bg {
+  background:
+    radial-gradient(900px 620px at -10% -10%, #ffc2d6 0%, transparent 55%),
+    radial-gradient(760px 560px at 110% 0%, #c9d4ff 0%, transparent 52%),
+    radial-gradient(680px 520px at 100% 110%, #ffe0a3 0%, transparent 48%),
+    radial-gradient(720px 560px at -10% 100%, #b8f0d2 0%, transparent 50%),
+    linear-gradient(180deg, #f7f1ea 0%, #f3e7f2 48%, #e7f3ee 100%);
+  background-size: 140% 140%, 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+  animation: mesh 18s ease-in-out infinite alternate;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(28px);
+  opacity: 0.9;
+  animation: float 10s ease-in-out infinite alternate;
+}
+
+.orb-a {
+  width: 220px;
+  height: 220px;
+  background: #ffb7cc;
+  top: -48px;
+  left: -60px;
+}
+
+.orb-b {
+  width: 260px;
+  height: 260px;
+  background: #c5d0ff;
+  right: -90px;
+  top: 28%;
+  animation-delay: -3s;
+}
+
+.orb-c {
+  width: 210px;
+  height: 210px;
+  background: #ffe1a8;
+  left: -30px;
+  bottom: 12%;
+  animation-delay: -6s;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 12px 36px rgba(48, 24, 40, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #1c1917;
+}
+
+.glass-bar {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes mesh {
+  from {
+    background-position: 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0 0;
+  }
+  to {
+    background-position: 18% 12%, 80% 18%, 70% 82%, 12% 70%, 0 0;
+  }
+}
+
+@keyframes float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(18px, 26px, 0) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-bg,
+  .orb {
+    animation: none;
+  }
+}
