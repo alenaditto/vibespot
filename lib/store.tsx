@@ -14,7 +14,7 @@ import { uid } from "./format";
 import { SPOTS } from "./places";
 import { VIEW_COOLDOWN_MS } from "./ranking";
 import { normalizeSceneChoice } from "./scenes";
-import type { EventDraft, EventItem, EventType, SceneChoice, State } from "./types";
+import type { EventDraft, EventItem, EventType, PosterWish, SceneChoice, State } from "./types";
 import { ME } from "./types";
 
 const KEY = "vibespot-state-v3";
@@ -58,6 +58,9 @@ interface Store {
   setTypeStance: (type: EventType, stance: "want" | "hide" | "neutral") => void;
   setPreferredAge: (age: string | null) => void;
   setScene: (scene: SceneChoice) => void;
+  setEventPoster: (eventId: string, poster: "shown" | "hidden") => void;
+  addPosterWish: (title: string) => void;
+  callWish: (wishId: string) => void;
   setCommunityAge: (communityId: string, age: string | null) => void;
   createCommunity: (draft: { name: string; description: string; open: boolean; values: string[]; ageRange: string | null }) => string;
   showToast: (message: string) => void;
@@ -69,6 +72,22 @@ const Ctx = createContext<Store | null>(null);
 
 function patchEvent(state: State, eventId: string, fn: (event: EventItem) => EventItem): State {
   return { ...state, events: state.events.map((event) => (event.id === eventId ? fn(event) : event)) };
+}
+
+function normalizeLoaded(parsed: State): State {
+  const fresh = freshState();
+  const posterOf = new Map(fresh.events.map((event) => [event.id, event.poster]));
+  const known = new Set(parsed.events.map((event) => event.id));
+  const extras = fresh.events.filter((event) => event.poster === "hidden" && !known.has(event.id));
+  return {
+    ...parsed,
+    scene: normalizeSceneChoice(parsed.scene),
+    events: [
+      ...parsed.events.map((event) => ({ ...event, poster: event.poster ?? posterOf.get(event.id) })),
+      ...extras,
+    ],
+    posterWishes: Array.isArray(parsed.posterWishes) ? parsed.posterWishes : fresh.posterWishes,
+  };
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -88,7 +107,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           Array.isArray(parsed.wantedTypes) &&
           parsed.events.every((event) => event.stats && event.eventType)
         ) {
-          setState({ ...parsed, scene: normalizeSceneChoice(parsed.scene) });
+          setState(normalizeLoaded(parsed));
         }
       }
     } catch {
@@ -403,7 +422,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           description: draft.description.trim(),
           template: draft.template,
           organizerId: ME,
-          open: draft.open,
+          open: draft.listing === "open",
+          poster: draft.listing === "hidden" ? "hidden" : "shown",
           startsAt: draft.startsAt,
           art:
             draft.template === "banya"
@@ -578,6 +598,34 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       setScene: (scene) => {
         setState((current) => (current.scene === scene ? current : { ...current, scene }));
+      },
+      setEventPoster: (eventId, poster) => {
+        setState((current) =>
+          patchEvent(current, eventId, (event) => (event.organizerId === ME ? { ...event, poster } : event)),
+        );
+      },
+      addPosterWish: (title) => {
+        const clean = title.trim();
+        if (!clean) return;
+        const wish: PosterWish = {
+          id: uid("wish"),
+          userId: ME,
+          title: clean.slice(0, 80),
+          note: "Хотела бы сходить, кто позовёт?",
+          callerIds: [],
+        };
+        setState((current) => ({ ...current, posterWishes: [wish, ...current.posterWishes] }));
+      },
+      callWish: (wishId) => {
+        setState((current) => ({
+          ...current,
+          posterWishes: current.posterWishes.map((wish) =>
+            wish.id === wishId && !wish.callerIds.includes("guest")
+              ? { ...wish, callerIds: [...wish.callerIds, "guest"] }
+              : wish,
+          ),
+        }));
+        setToast("Вы позвали. Хозяйка афиши увидит приглашение.");
       },
       setCommunityAge: (communityId, age) => {
         setState((current) => ({

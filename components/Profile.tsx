@@ -10,20 +10,23 @@ import { supabaseConfigured } from "@/lib/supabase";
 import { formatDay, formatWhen } from "@/lib/format";
 import { SCENES } from "@/lib/scenes";
 import { ME } from "@/lib/types";
+import { PosterWall, ShareIcon, ShareSheet } from "./Poster";
 
 export function ProfileScreen() {
   const { state, reset, toggleLike, setScene } = useStore();
   const { open } = useNav();
+  const [shareOpen, setShareOpen] = useState(false);
   const me = userById(ME)!;
   const reviews = state.reviews.filter((review) => review.targetType === "user" && review.targetId === ME);
   const avg = reviews.length ? reviews.reduce((sum, review) => sum + review.stars, 0) / reviews.length : null;
 
   return (
-    <div className="h-full overflow-y-auto px-4 pb-6 pt-[max(14px,env(safe-area-inset-top))]" data-screen="profile" data-testid="profile-screen">
-      <div className="flex items-center gap-3">
+    <div className="relative h-full" data-screen="profile" data-testid="profile-screen">
+    <div className="h-full overflow-y-auto px-4 pb-6 pt-[max(14px,env(safe-area-inset-top))]">
+      <div className="flex items-start gap-3">
         <Avatar user={me} size={64} />
-        <div className="photo-label min-w-0">
-          <h1 className="truncate text-[22px] font-semibold text-stone-950">{me.name}</h1>
+        <div className="photo-label min-w-0 flex-1">
+          <h1 className="name-line text-[17px] font-semibold leading-none text-stone-950">{me.name}</h1>
           <p className="text-sm text-stone-700">{me.city}</p>
           {avg != null ? (
             <p className="mt-1 flex items-center gap-2 text-sm text-stone-800">
@@ -32,11 +35,21 @@ export function ProfileScreen() {
             </p>
           ) : null}
         </div>
+        <button
+          type="button"
+          data-testid="share-poster"
+          aria-label="Поделиться"
+          className="grid h-12 w-16 shrink-0 place-items-center rounded-full"
+          onClick={() => setShareOpen(true)}
+        >
+          <ShareIcon />
+        </button>
       </div>
       <p className="mt-3 text-sm leading-6 text-stone-800">{me.bio}</p>
       <div className="mt-3">
         <ValuePills values={me.values} />
       </div>
+      <PosterWall userId={ME} />
       <section className="glass mt-5 rounded-[24px] p-4" data-testid="scene-picker">
         <h2 className="text-sm font-semibold text-stone-800">Фон</h2>
         <p className="mt-1 text-sm leading-5 text-stone-700">На весь экран, за карточками. «По событию» меняет его вместе с карточкой.</p>
@@ -145,6 +158,8 @@ export function ProfileScreen() {
       <button type="button" onClick={reset} className="bare mt-2 whitespace-nowrap text-xs">
         Сбросить демо
       </button>
+    </div>
+    {shareOpen ? <ShareSheet user={me} onClose={() => setShareOpen(false)} /> : null}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import type { ArtTheme, Chat, Community, EventItem, EventStats, EventType, Review, State, User } from "./types";
+import type { ArtTheme, Chat, Community, EventItem, EventStats, EventType, PosterWish, Review, State, User } from "./types";
 
 export const arts = {
   forest: {
@@ -464,6 +464,7 @@ const eventSeeds: Omit<EventItem, "eventType" | "stats" | "listedAt">[] = [
     place: { label: "Кафе у пруда", metro: "Чистые пруды", lon: 37.638, lat: 55.76 },
     attendeeIds: ["alena", "sonya"],
     pendingUserIds: ["gleb"],
+    poster: "shown",
   },
   {
     id: "e-yoga",
@@ -479,6 +480,7 @@ const eventSeeds: Omit<EventItem, "eventType" | "stats" | "listedAt">[] = [
     place: { label: "Смотровая, Воробьёвы горы", metro: "Воробьёвы горы", lon: 37.545, lat: 55.71 },
     attendeeIds: ["alena", "sonya", "nina"],
     pendingUserIds: [],
+    poster: "shown",
     checklist: [
       { id: "yg1", label: "Запасные коврики", done: true },
       { id: "yg2", label: "Вода", done: false },
@@ -609,6 +611,21 @@ const eventSeeds: Omit<EventItem, "eventType" | "stats" | "listedAt">[] = [
     attendeeIds: ["ilya", "timur"],
     pendingUserIds: [],
   },
+  {
+    id: "e-private",
+    title: "Домашний чай",
+    description: "Тихий вечер дома. На открытой афише этой встречи нет.",
+    template: "online",
+    organizerId: "alena",
+    open: false,
+    poster: "hidden",
+    startsAt: "2026-12-22T19:00:00+03:00",
+    art: arts.online,
+    values: ["online", "bez-alkogolya"],
+    place: { label: "Дома", online: true },
+    attendeeIds: ["alena"],
+    pendingUserIds: [],
+  },
 ];
 
 const eventMeta: Record<string, { eventType: EventType; listedAt: string; stats: EventStats }> = {
@@ -626,6 +643,7 @@ const eventMeta: Record<string, { eventType: EventType; listedAt: string; stats:
   "e-party-roof": { eventType: "party", listedAt: "2026-12-12T18:00:00+03:00", stats: { likes: 980, reposts: 240, views: 6400 } },
   "e-party-loft": { eventType: "party", listedAt: "2026-12-10T21:00:00+03:00", stats: { likes: 640, reposts: 150, views: 4100 } },
   "e-party-home": { eventType: "party", listedAt: "2026-12-11T19:00:00+03:00", stats: { likes: 40, reposts: 8, views: 220 } },
+  "e-private": { eventType: "online", listedAt: "2026-12-15T18:00:00+03:00", stats: { likes: 0, reposts: 0, views: 0 } },
 };
 
 const events: EventItem[] = eventSeeds.map((event) => {
@@ -833,8 +851,27 @@ export function freshState(): State {
     hiddenTypes: ["party"],
     preferredAge: null,
     scene: "auto",
+    posterWishes: structuredClone(posterWishes),
   };
 }
+
+const posterWishes: PosterWish[] = [
+  {
+    id: "wish-pond",
+    userId: "alena",
+    title: "Йога у пруда",
+    note: "Хотела бы сходить, кто позовёт?",
+    eventId: "e-pond",
+    callerIds: [],
+  },
+  {
+    id: "wish-trail",
+    userId: "alena",
+    title: "Зимний выход за город",
+    note: "Хотела бы сходить, кто позовёт?",
+    callerIds: [],
+  },
+];
 
 export function userById(id: string): User | undefined {
   return USERS.find((user) => user.id === id);

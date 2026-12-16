@@ -191,15 +191,20 @@ export function BuilderScreen() {
         </label>
         <div>
           <p className="text-xs font-semibold text-stone-700">Формат</p>
-          <div className="mt-1 grid grid-cols-2 gap-2">
-            <Seg active={draft.open} onClick={() => setDraft({ ...draft, open: true })}>
+          <div className="mt-1 grid grid-cols-3 gap-2">
+            <Seg active={draft.listing === "open"} onClick={() => setDraft({ ...draft, listing: "open", open: true })}>
               Открытое
             </Seg>
-            <Seg active={!draft.open} onClick={() => setDraft({ ...draft, open: false })}>
+            <Seg active={draft.listing === "closed"} onClick={() => setDraft({ ...draft, listing: "closed", open: false })}>
               Закрытое
             </Seg>
+            <Seg active={draft.listing === "hidden"} onClick={() => setDraft({ ...draft, listing: "hidden", open: false })}>
+              Скрытое
+            </Seg>
           </div>
-          {!draft.open ? <p className="mt-1 text-xs text-stone-700">Гости попадут в чат после вашей заявки.</p> : null}
+          {draft.listing === "closed" ? <p className="mt-1 text-xs text-stone-700">На афише видно. Гости попадут в чат после заявки.</p> : null}
+          {draft.listing === "hidden" ? <p className="mt-1 text-xs text-stone-700">Только вы видите эту встречу в своём профиле.</p> : null}
+          {draft.listing === "open" ? <p className="mt-1 text-xs text-stone-700">На афише видно. Прийти может каждый.</p> : null}
         </div>
         <div>
           <p className="text-xs font-semibold text-stone-700">Точка на карте</p>
@@ -357,6 +362,7 @@ function fromTemplate(template: Template): EventDraft {
     title: template.title,
     description: template.description,
     open: template.id !== "banya",
+    listing: template.id === "banya" ? "closed" : "open",
     startsAt: "",
     placeMode: template.placeMode,
     placeId: template.placeId,

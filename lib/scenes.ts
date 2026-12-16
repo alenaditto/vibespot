@@ -8,10 +8,12 @@ export interface SceneMeta {
   label: string;
   webp: string;
   jpg: string;
+  /** Looping full-screen video. The still is the first frame, for reduced motion. */
+  video?: string;
 }
 
 export const SCENES: SceneMeta[] = [
-  { id: "city", label: "Город", webp: "/bg-city.webp", jpg: "/bg-city.jpg" },
+  { id: "city", label: "Город", webp: "/bg-city-frame.jpg", jpg: "/bg-city-frame.jpg", video: "/bg-city-live.mp4" },
   { id: "theater", label: "Театр", webp: "/bg-theater.webp", jpg: "/bg-theater.jpg" },
 ];
 

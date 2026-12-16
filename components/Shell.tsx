@@ -9,10 +9,11 @@ import { EventsScreen } from "./Events";
 import { EventDetail, ReviewScreen } from "./EventDetail";
 import { ChatThread, ChatsScreen } from "./Chats";
 import { PersonScreen, ProfileScreen } from "./Profile";
+import { PosterScreen } from "./Poster";
 import { BuilderScreen } from "./Builder";
 import { withBase } from "@/lib/base-path";
 import { homeDeck } from "@/lib/home-deck";
-import { eventIdFromHash } from "@/lib/share";
+import { eventIdFromHash, userIdFromHash } from "@/lib/share";
 import { DEFAULT_SCENE, sceneForEvent } from "@/lib/scenes";
 import type { SceneId, TabId } from "@/lib/types";
 import { ReportSceneProvider, SceneBackdrop } from "./SceneBackdrop";
@@ -38,7 +39,8 @@ function Frame() {
     return top ? sceneForEvent(top) : DEFAULT_SCENE;
   }, [state, hint]);
   const showTabs = !nav.screen || nav.screen.name === "builder";
-  const openedHash = useRef(false);
+  const navRef = useRef(nav);
+  navRef.current = nav;
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
@@ -46,12 +48,16 @@ function Frame() {
   }, []);
 
   useEffect(() => {
-    if (openedHash.current) return;
-    const eventId = eventIdFromHash(window.location.hash);
-    if (!eventId) return;
-    openedHash.current = true;
-    nav.showEvent(eventId);
-  }, [nav]);
+    function openFromHash() {
+      const userId = userIdFromHash(window.location.hash);
+      const eventId = eventIdFromHash(window.location.hash);
+      if (userId) navRef.current.showPoster(userId);
+      else if (eventId) navRef.current.showEvent(eventId);
+    }
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => window.removeEventListener("hashchange", openFromHash);
+  }, []);
 
   let content = <DiscoverScreen />;
   if (!nav.screen) {
@@ -66,6 +72,7 @@ function Frame() {
   else if (nav.screen.name === "chat") content = <ChatThread chatId={nav.screen.chatId} />;
   else if (nav.screen.name === "person") content = <PersonScreen id={nav.screen.id} />;
   else if (nav.screen.name === "builder") content = <BuilderScreen />;
+  else if (nav.screen.name === "poster") content = <PosterScreen userId={nav.screen.userId} />;
   else content = <ReviewScreen eventId={nav.screen.eventId} />;
 
   return (

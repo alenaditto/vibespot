@@ -86,6 +86,21 @@ export interface WishlistItem {
   reservedBy?: string;
 }
 
+/** Shown on a personal poster, or kept off the public poster. */
+export type PosterVisibility = "shown" | "hidden";
+
+export type PosterListing = "open" | "closed" | "hidden";
+
+/** Something she would like to attend, but is not organizing. */
+export interface PosterWish {
+  id: string;
+  userId: string;
+  title: string;
+  note: string;
+  eventId?: string;
+  callerIds: string[];
+}
+
 export interface EventItem {
   id: string;
   title: string;
@@ -97,6 +112,8 @@ export interface EventItem {
   communityId?: string;
   organizerId: string;
   open: boolean;
+  /** Missing means the event is not on a personal poster. */
+  poster?: PosterVisibility;
   startsAt: string;
   art: ArtTheme;
   values: string[];
@@ -161,6 +178,7 @@ export interface State {
   preferredAge: string | null;
   /** Backdrop behind the whole app. */
   scene: SceneChoice;
+  posterWishes: PosterWish[];
 }
 
 export interface EventDraft {
@@ -168,6 +186,8 @@ export interface EventDraft {
   title: string;
   description: string;
   open: boolean;
+  /** How the new event sits on the organizer's poster. */
+  listing: PosterListing;
   startsAt: string;
   placeMode: "none" | "place" | "online";
   placeId?: string;

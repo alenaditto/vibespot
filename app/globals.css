@@ -58,11 +58,15 @@ button {
   display: block;
 }
 
-.scene-layer img {
+.scene-layer img,
+.scene-layer video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center center;
+}
+
+.scene-layer img {
   transform: scale(1.06);
   transform-origin: center center;
 }
@@ -105,24 +109,97 @@ button {
   letter-spacing: 0.08em;
 }
 
-/* Buttons on the photo are frosted glass. Labels stay white and heavy. */
-.on-photo button:not(.glass button):not(.tab-bar button) {
-  background: rgba(255, 255, 255, 0.18);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+.on-photo h1.name-line:not(.glass h1) {
+  font-size: 17px;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Plush toy buttons: matte pile, a fuzzy rim, stuffed volume. No gloss. */
+.on-photo button:not(.glass button):not(.tab-bar button),
+button.plush {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  border-radius: 999px;
   color: #fff;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 0.17em rgba(0, 0, 0, 0.8);
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 0 0.06em rgba(40, 18, 8, 0.9),
+    0 0 0.17em rgba(40, 18, 8, 0.8),
+    0 0 0.32em rgba(40, 18, 8, 0.55);
+  background-color: #e4c4a4;
+  background-image:
+    radial-gradient(120% 90% at 50% 32%, rgba(255, 246, 236, 0.42), transparent 62%),
+    repeating-linear-gradient(96deg, rgba(255, 248, 240, 0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(18deg, rgba(140, 86, 48, 0.08) 0 1px, transparent 1px 4px);
+  box-shadow:
+    1px 0 0 #f6e6d4,
+    -1px 0 0 #f6e6d4,
+    0 1px 0 #f3ddc8,
+    0 -1px 0 #f3ddc8,
+    2px 1px 0 #edd2b8,
+    -2px 1px 0 #edd2b8,
+    1px -2px 0 #edd2b8,
+    -1px 2px 0 #e8c7aa,
+    3px 0 1px rgba(226, 190, 158, 0.95),
+    -3px 1px 1px rgba(226, 190, 158, 0.9),
+    0 3px 1px rgba(214, 174, 140, 0.9),
+    0 -2px 1px rgba(236, 206, 176, 0.8),
+    0 5px 0 #c9a484,
+    0 9px 14px rgba(48, 26, 14, 0.22);
+  transform: translateY(0);
+  transform-origin: center bottom;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.on-photo button:not(.glass button):not(.tab-bar button)::after,
+button.plush::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 58%, rgba(232, 196, 164, 0.75) 74%, transparent 100%);
+  filter: blur(2.2px);
 }
 
 .on-photo button.is-primary:not(.glass button):not(.tab-bar button),
-.on-photo button[aria-pressed="true"]:not(.glass button):not(.tab-bar button) {
-  background: rgba(255, 255, 255, 0.34);
-  border-color: rgba(255, 255, 255, 0.66);
+.on-photo button[aria-pressed="true"]:not(.glass button):not(.tab-bar button),
+button.plush.is-primary {
+  background-color: #f0b89a;
+  background-image:
+    radial-gradient(120% 90% at 50% 32%, rgba(255, 236, 224, 0.4), transparent 62%),
+    repeating-linear-gradient(96deg, rgba(255, 244, 234, 0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(18deg, rgba(150, 78, 48, 0.09) 0 1px, transparent 1px 4px);
+  box-shadow:
+    1px 0 0 #f8dcc8,
+    -1px 0 0 #f8dcc8,
+    0 1px 0 #f4d0b6,
+    0 -1px 0 #f4d0b6,
+    2px 1px 0 #f0c2a4,
+    -2px 1px 0 #f0c2a4,
+    1px -2px 0 #f0c2a4,
+    -1px 2px 0 #e8b492,
+    3px 0 1px rgba(236, 176, 144, 0.95),
+    -3px 1px 1px rgba(236, 176, 144, 0.9),
+    0 3px 1px rgba(220, 150, 116, 0.9),
+    0 -2px 1px rgba(246, 206, 180, 0.75),
+    0 5px 0 #d39274,
+    0 9px 14px rgba(56, 24, 14, 0.22);
+}
+
+.on-photo button:not(.glass button):not(.tab-bar button):active:not(:disabled),
+button.plush:active:not(:disabled) {
+  transform: translateY(3px) scale(0.98, 0.94);
+  box-shadow:
+    0 0 0 2px rgba(226, 190, 158, 0.7),
+    0 2px 0 #c9a484,
+    0 4px 8px rgba(48, 26, 14, 0.18);
 }
 
 .on-photo button.no-case:not(.glass button):not(.tab-bar button) {
@@ -131,10 +208,11 @@ button {
   font-weight: 800;
 }
 
-.on-photo button.bare:not(.glass button) {
+.on-photo button.bare:not(.glass button):not(.tab-bar button) {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
+  transform: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   text-decoration: underline;

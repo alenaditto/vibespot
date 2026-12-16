@@ -10,7 +10,8 @@ export type Screen =
   | { name: "chat"; chatId: string }
   | { name: "person"; id: string }
   | { name: "builder" }
-  | { name: "review"; eventId: string };
+  | { name: "review"; eventId: string }
+  | { name: "poster"; userId: string };
 
 interface NavApi {
   tab: TabId;
@@ -19,6 +20,7 @@ interface NavApi {
   back: () => void;
   setTab: (tab: TabId) => void;
   showEvent: (id: string) => void;
+  showPoster: (userId: string) => void;
 }
 
 const Ctx = createContext<NavApi | null>(null);
@@ -31,7 +33,12 @@ export function Navigation({ children }: { children: ReactNode }) {
       tab,
       screen: stack[stack.length - 1],
       open: (screen) => setStack((prev) => [...prev, screen]),
-      back: () => setStack((prev) => prev.slice(0, -1)),
+      back: () => {
+        setStack((prev) => prev.slice(0, -1));
+        if (window.location.hash.startsWith("#u=") || window.location.hash.startsWith("#event=")) {
+          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+        }
+      },
       setTab: (next) => {
         setTabState(next);
         setStack([]);
@@ -39,6 +46,10 @@ export function Navigation({ children }: { children: ReactNode }) {
       showEvent: (id: string) => {
         setTabState("events");
         setStack([{ name: "event", id }]);
+      },
+      showPoster: (userId: string) => {
+        setTabState("home");
+        setStack([{ name: "poster", userId }]);
       },
     }),
     [tab, stack],
