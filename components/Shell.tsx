@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigation, useNav } from "./nav";
-import { StoreProvider } from "@/lib/store";
-import { Atmosphere } from "./ui";
+import { StoreProvider, useStore } from "@/lib/store";
 import { DiscoverScreen } from "./Discover";
 import { CommunitiesScreen, CommunityCreate, CommunityDetail } from "./Communities";
 import { EventsScreen } from "./Events";
@@ -11,10 +10,12 @@ import { EventDetail, ReviewScreen } from "./EventDetail";
 import { ChatThread, ChatsScreen } from "./Chats";
 import { PersonScreen, ProfileScreen } from "./Profile";
 import { BuilderScreen } from "./Builder";
-import { useStore } from "@/lib/store";
 import { withBase } from "@/lib/base-path";
+import { homeDeck } from "@/lib/home-deck";
 import { eventIdFromHash } from "@/lib/share";
-import type { TabId } from "@/lib/types";
+import { DEFAULT_SCENE, sceneForEvent } from "@/lib/scenes";
+import type { SceneId, TabId } from "@/lib/types";
+import { ReportSceneProvider, SceneBackdrop } from "./SceneBackdrop";
 
 export function App() {
   return (
@@ -28,7 +29,14 @@ export function App() {
 
 function Frame() {
   const nav = useNav();
-  const { toast } = useStore();
+  const { toast, state } = useStore();
+  const [hint, setHint] = useState<SceneId | null>(null);
+  const scene = useMemo(() => {
+    if (state.scene !== "auto") return state.scene;
+    if (hint) return hint;
+    const top = homeDeck(state, [], Date.now())[0];
+    return top ? sceneForEvent(top) : DEFAULT_SCENE;
+  }, [state, hint]);
   const showTabs = !nav.screen || nav.screen.name === "builder";
   const openedHash = useRef(false);
 
@@ -61,12 +69,12 @@ function Frame() {
   else content = <ReviewScreen eventId={nav.screen.eventId} />;
 
   return (
-    <div className="app-bg min-h-dvh">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[430px] md:items-center md:py-3">
-        <div className="relative h-dvh w-full overflow-hidden md:h-[min(920px,calc(100dvh-1.5rem))] md:rounded-[32px] md:shadow-[0_24px_80px_rgba(60,30,50,0.18)] md:ring-1 md:ring-white/60">
-          <div className="app-bg absolute inset-0" />
-          <Atmosphere />
-          <div className="relative z-10 flex h-full min-h-0 flex-col">
+    <ReportSceneProvider onScene={setHint}>
+    <div className="relative min-h-dvh" data-scene={scene} data-scene-choice={state.scene}>
+      <SceneBackdrop scene={scene} />
+      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[430px] md:items-center md:py-3">
+        <div className="relative h-dvh w-full overflow-hidden md:h-[min(920px,calc(100dvh-1.5rem))] md:rounded-[32px] md:shadow-[0_24px_80px_rgba(12,8,16,0.45)] md:ring-1 md:ring-white/70">
+          <div className="on-photo relative z-10 flex h-full min-h-0 flex-col">
             {toast ? (
               <div
                 data-testid="toast"
@@ -81,6 +89,7 @@ function Frame() {
         </div>
       </div>
     </div>
+    </ReportSceneProvider>
   );
 }
 
@@ -100,7 +109,7 @@ function TabBar({ tab, onTab }: { tab: TabId; onTab: (tab: TabId) => void }) {
     { id: "profile", label: "Профиль", icon: IconUser },
   ];
   return (
-    <nav className="glass-bar grid shrink-0 grid-cols-5 border-t border-white/70 px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1">
+    <nav className="tab-bar grid shrink-0 grid-cols-5 bg-transparent px-1 pb-[max(8px,env(safe-area-inset-bottom))] pt-1">
       {tabs.map((item) => {
         const active = tab === item.id;
         const Icon = item.icon;
@@ -110,14 +119,11 @@ function TabBar({ tab, onTab }: { tab: TabId; onTab: (tab: TabId) => void }) {
             type="button"
             data-tab={item.id}
             onClick={() => onTab(item.id)}
-            className={
-              active
-                ? "relative flex flex-col items-center gap-0.5 rounded-2xl bg-white/80 py-1 text-stone-950"
-                : "relative flex flex-col items-center gap-0.5 rounded-2xl py-1 text-stone-600"
-            }
+            aria-current={active ? "page" : undefined}
+            className="relative flex flex-col items-center gap-0.5 bg-transparent py-1"
           >
             <Icon />
-            <span className="whitespace-nowrap text-[10px] font-semibold leading-none">{item.label}</span>
+            <span className="whitespace-nowrap text-[10px] leading-none">{item.label}</span>
             {item.id === "chats" && pending ? <span className="absolute right-3 top-1 h-2 w-2 rounded-full bg-amber-700" /> : null}
           </button>
         );

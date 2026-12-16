@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { withBase } from "@/lib/base-path";
-import "@fontsource/manrope/cyrillic-400.css";
-import "@fontsource/manrope/cyrillic-500.css";
-import "@fontsource/manrope/cyrillic-600.css";
-import "@fontsource/manrope/cyrillic-700.css";
-import "@fontsource/manrope/cyrillic-800.css";
-import "@fontsource/manrope/latin-400.css";
-import "@fontsource/manrope/latin-500.css";
-import "@fontsource/manrope/latin-600.css";
-import "@fontsource/manrope/latin-700.css";
-import "@fontsource/manrope/latin-800.css";
 import "./globals.css";
+
+const montserrat = localFont({
+  src: "./fonts/Montserrat-Variable.woff2",
+  weight: "100 900",
+  display: "swap",
+  variable: "--font-montserrat",
+  fallback: ["sans-serif"],
+});
 
 export const metadata: Metadata = {
   title: "Вайбспот",
@@ -38,7 +37,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru">
+    <html lang="ru" className={montserrat.variable}>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

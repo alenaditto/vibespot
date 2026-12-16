@@ -2,6 +2,12 @@ export const ME = "alena";
 
 export type TabId = "home" | "communities" | "events" | "chats" | "profile";
 
+/** Full-screen photographic backdrop. Not card artwork. */
+export type SceneId = "city" | "theater";
+
+/** «auto» follows the current event. A scene id stays until the person changes it. */
+export type SceneChoice = "auto" | SceneId;
+
 export type TemplateId = "pohod" | "banya" | "birthday" | "yoga" | "online" | "nastolki" | "party";
 
 export type EventType = "pohod" | "banya" | "yoga" | "holod" | "online" | "nastolki" | "party" | "birthday";
@@ -153,6 +159,8 @@ export interface State {
   hiddenTypes: EventType[];
   /** Null means the person did not set a preferred age. */
   preferredAge: string | null;
+  /** Backdrop behind the whole app. */
+  scene: SceneChoice;
 }
 
 export interface EventDraft {

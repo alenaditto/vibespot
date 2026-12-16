@@ -57,7 +57,7 @@ export function EventsScreen() {
 
   return (
     <div className="h-full overflow-y-auto px-4 pb-6 pt-[max(14px,env(safe-area-inset-top))]" data-screen="events">
-      <h1 className="text-[22px] font-semibold text-stone-950">События</h1>
+      <h1 className="photo-label text-[22px] font-semibold text-stone-950">События</h1>
       <section className="mt-3" data-testid="my-events">
         <h2 className="text-sm font-semibold text-stone-800">Мои события</h2>
         {nearest ? (

@@ -27,7 +27,7 @@ export function CommunitiesScreen() {
     <div className="flex h-full flex-col" data-screen="communities">
       <div className="px-4 pb-2 pt-[max(14px,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-[22px] font-semibold text-stone-950">Сообщества</h1>
+          <h1 className="photo-label text-[22px] font-semibold text-stone-950">Сообщества</h1>
           <button
             type="button"
             data-testid="create-community"
@@ -43,7 +43,7 @@ export function CommunitiesScreen() {
               key={community.id}
               type="button"
               onClick={() => open({ name: "community", id: community.id })}
-              className="h-9 shrink-0 whitespace-nowrap rounded-full bg-white/85 px-3 text-sm font-semibold text-stone-950 ring-1 ring-stone-900/10"
+              className="no-case h-9 shrink-0 whitespace-nowrap rounded-full px-2.5 text-[12px]"
             >
               {community.name}
               {community.pendingUserIds.includes(ME) ? " · заявка" : ""}

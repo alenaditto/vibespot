@@ -8,44 +8,23 @@ import { useStore } from "@/lib/store";
 import { userById } from "@/lib/demo-data";
 import { FILTERS } from "@/lib/places";
 import { placeLine, spotlightDate } from "@/lib/format";
-import { rankEvents } from "@/lib/ranking";
-import { ME, type EventItem } from "@/lib/types";
+import { homeDeck } from "@/lib/home-deck";
+import { sceneForEvent } from "@/lib/scenes";
+import type { EventItem } from "@/lib/types";
+import { useReportScene } from "./SceneBackdrop";
 
 export function DiscoverScreen() {
   const { state, rsvpOrRequest, dismiss, restoreDismissed, recordView, noteSkip } = useStore();
   const { open } = useNav();
   const [filters, setFilters] = useState<string[]>([]);
 
-  const events = useMemo(() => {
-    const matches = (values: string[]) => filters.length === 0 || filters.some((filter) => values.includes(filter));
-    const now = Date.now();
-    const joinedEventIds = state.events
-      .filter((event) => event.attendeeIds.includes(ME) || event.organizerId === ME)
-      .map((event) => event.id);
-    const candidates = state.events.filter((event) => {
-      if (state.dismissedIds.includes(event.id)) return false;
-      if (state.blockedIds.includes(event.organizerId)) return false;
-      if (event.attendeeIds.includes(ME) || event.organizerId === ME) return false;
-      if (event.pendingUserIds.includes(ME)) return false;
-      if (state.hiddenTypes.includes(event.eventType)) return false;
-      if (new Date(event.startsAt).getTime() < now) return false;
-      return matches(event.values);
-    });
-    return rankEvents(candidates, {
-      events: state.events,
-      wantedTypes: state.wantedTypes,
-      hiddenTypes: state.hiddenTypes,
-      userValues: userById(ME)?.values ?? [],
-      likedEventIds: state.likedEventIds,
-      repostedEventIds: state.repostedEventIds,
-      openedEventIds: state.openedEventIds,
-      skippedEventIds: state.skippedEventIds,
-      joinedEventIds,
-      communityAgeById: Object.fromEntries(state.communities.map((community) => [community.id, community.ageRange])),
-      preferredAge: state.preferredAge,
-      now,
-    });
-  }, [state, filters]);
+  const events = useMemo(() => homeDeck(state, filters, Date.now()), [state, filters]);
+  const reportScene = useReportScene();
+
+  useEffect(() => {
+    const current = events[0];
+    if (current) reportScene(sceneForEvent(current));
+  }, [events, reportScene]);
 
   const topEventId = events[0]?.id ?? null;
   useEffect(() => {
@@ -59,8 +38,10 @@ export function DiscoverScreen() {
   return (
     <div className="flex h-full flex-col" data-screen="discover" data-deck="events">
       <div className="px-4 pb-2 pt-[max(14px,env(safe-area-inset-top))]">
-        <p className="text-[13px] font-semibold text-stone-700">Вайбспот</p>
-        <h1 className="text-[22px] font-semibold leading-tight text-stone-950">Найдите своих</h1>
+        <div className="photo-label">
+          <p className="kicker text-[13px]">Вайбспот</p>
+          <h1 className="text-[22px] font-semibold leading-tight text-stone-950">Найдите своих</h1>
+        </div>
       </div>
       <div className="flex flex-wrap gap-1.5 px-4 pb-2">
         <FilterChip active={filters.length === 0} onClick={() => setFilters([])}>
@@ -117,11 +98,8 @@ function FilterChip({ active, children, onClick }: { active: boolean; children: 
     <button
       type="button"
       onClick={onClick}
-      className={
-        active
-          ? "h-8 shrink-0 whitespace-nowrap rounded-full bg-stone-900 px-2.5 text-[13px] font-semibold text-white"
-          : "h-8 shrink-0 whitespace-nowrap rounded-full bg-white/85 px-2.5 text-[13px] font-semibold text-stone-950 ring-1 ring-stone-900/10"
-      }
+      aria-pressed={active}
+      className="h-8 shrink-0 whitespace-nowrap rounded-full px-2.5 text-[13px]"
     >
       {children}
     </button>

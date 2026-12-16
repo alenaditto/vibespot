@@ -8,10 +8,11 @@ import { useStore } from "@/lib/store";
 import { userById } from "@/lib/demo-data";
 import { supabaseConfigured } from "@/lib/supabase";
 import { formatDay, formatWhen } from "@/lib/format";
+import { SCENES } from "@/lib/scenes";
 import { ME } from "@/lib/types";
 
 export function ProfileScreen() {
-  const { state, reset, toggleLike } = useStore();
+  const { state, reset, toggleLike, setScene } = useStore();
   const { open } = useNav();
   const me = userById(ME)!;
   const reviews = state.reviews.filter((review) => review.targetType === "user" && review.targetId === ME);
@@ -21,7 +22,7 @@ export function ProfileScreen() {
     <div className="h-full overflow-y-auto px-4 pb-6 pt-[max(14px,env(safe-area-inset-top))]" data-screen="profile" data-testid="profile-screen">
       <div className="flex items-center gap-3">
         <Avatar user={me} size={64} />
-        <div className="min-w-0">
+        <div className="photo-label min-w-0">
           <h1 className="truncate text-[22px] font-semibold text-stone-950">{me.name}</h1>
           <p className="text-sm text-stone-700">{me.city}</p>
           {avg != null ? (
@@ -36,6 +37,25 @@ export function ProfileScreen() {
       <div className="mt-3">
         <ValuePills values={me.values} />
       </div>
+      <section className="glass mt-5 rounded-[24px] p-4" data-testid="scene-picker">
+        <h2 className="text-sm font-semibold text-stone-800">Фон</h2>
+        <p className="mt-1 text-sm leading-5 text-stone-700">На весь экран, за карточками. «По событию» меняет его вместе с карточкой.</p>
+        <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Фон">
+          <SceneChip active={state.scene === "auto"} testId="scene-auto" onClick={() => setScene("auto")}>
+            По событию
+          </SceneChip>
+          {SCENES.map((scene) => (
+            <SceneChip
+              key={scene.id}
+              active={state.scene === scene.id}
+              testId={`scene-${scene.id}`}
+              onClick={() => setScene(scene.id)}
+            >
+              {scene.label}
+            </SceneChip>
+          ))}
+        </div>
+      </section>
       <section className="mt-5" data-testid="favorites">
         <h2 className="text-sm font-semibold text-stone-800">Избранное</h2>
         {state.likedEventIds.length === 0 ? (
@@ -122,10 +142,38 @@ export function ProfileScreen() {
       <p className="mt-6 text-xs leading-5 text-stone-600">
         {supabaseConfigured ? "Supabase подключён. Схема в supabase/schema.sql." : "Демо на этом устройстве. Supabase можно подключить позже, без платных сервисов."}
       </p>
-      <button type="button" onClick={reset} className="mt-2 whitespace-nowrap text-xs font-medium text-stone-600 underline decoration-stone-300">
+      <button type="button" onClick={reset} className="bare mt-2 whitespace-nowrap text-xs">
         Сбросить демо
       </button>
     </div>
+  );
+}
+
+function SceneChip({
+  active,
+  testId,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  testId: string;
+  onClick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      data-testid={testId}
+      aria-pressed={active}
+      onClick={onClick}
+      className={
+        active
+          ? "h-8 whitespace-nowrap rounded-full bg-stone-900 px-2.5 text-[13px] font-semibold text-white"
+          : "h-8 whitespace-nowrap rounded-full bg-white px-2.5 text-[13px] font-semibold text-stone-950 ring-1 ring-stone-900/10"
+      }
+    >
+      {children}
+    </button>
   );
 }
 

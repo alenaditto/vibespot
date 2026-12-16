@@ -6,16 +6,6 @@ import { ageTag } from "@/lib/age";
 import { VALUE_LABELS } from "@/lib/places";
 import { cx } from "@/lib/format";
 
-export function Atmosphere() {
-  return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden">
-      <div className="orb orb-a" />
-      <div className="orb orb-b" />
-      <div className="orb orb-c" />
-    </div>
-  );
-}
-
 export function Art({
   art,
   className,
@@ -86,8 +76,8 @@ export function Btn({
     <button
       {...props}
       className={cx(
-        "inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-default disabled:active:scale-100",
-        variant === "primary" ? "bg-stone-900 text-white shadow-sm" : "bg-white/90 text-stone-950 ring-1 ring-stone-900/10",
+        "inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-4 text-sm transition active:scale-[0.98] disabled:cursor-default disabled:opacity-50 disabled:active:scale-100",
+        variant === "primary" ? "is-primary" : "",
         className,
       )}
     >
@@ -114,7 +104,7 @@ export function Header({
           type="button"
           onClick={onBack}
           aria-label="Назад"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/85 text-lg text-stone-950 ring-1 ring-stone-900/10"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg"
         >
           ←
         </button>

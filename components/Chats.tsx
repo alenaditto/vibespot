@@ -26,8 +26,10 @@ export function ChatsScreen() {
 
   return (
     <div className="h-full overflow-y-auto px-4 pb-6 pt-[max(14px,env(safe-area-inset-top))]" data-screen="chats">
-      <h1 className="text-[22px] font-semibold text-stone-950">Чаты</h1>
-      <p className="mt-1 text-sm text-stone-700">Один чат на событие. Организатор — админ, права можно передать.</p>
+      <div className="photo-label">
+        <h1 className="text-[22px] font-semibold text-stone-950">Чаты</h1>
+        <p className="mt-1 text-sm text-stone-700">Один чат на событие. Организатор — админ, права можно передать.</p>
+      </div>
       {requests.length > 0 ? (
         <section className="mt-4 space-y-2">
           <h2 className="text-sm font-semibold text-stone-800">Заявки в сообщества</h2>

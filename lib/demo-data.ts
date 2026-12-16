@@ -832,6 +832,7 @@ export function freshState(): State {
     wantedTypes: ["pohod", "banya", "yoga", "holod"],
     hiddenTypes: ["party"],
     preferredAge: null,
+    scene: "auto",
   };
 }
 

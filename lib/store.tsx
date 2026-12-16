@@ -13,7 +13,8 @@ import { templateToType } from "./event-types";
 import { uid } from "./format";
 import { SPOTS } from "./places";
 import { VIEW_COOLDOWN_MS } from "./ranking";
-import type { EventDraft, EventItem, EventType, State } from "./types";
+import { normalizeSceneChoice } from "./scenes";
+import type { EventDraft, EventItem, EventType, SceneChoice, State } from "./types";
 import { ME } from "./types";
 
 const KEY = "vibespot-state-v3";
@@ -56,6 +57,7 @@ interface Store {
   noteSkip: (eventId: string) => void;
   setTypeStance: (type: EventType, stance: "want" | "hide" | "neutral") => void;
   setPreferredAge: (age: string | null) => void;
+  setScene: (scene: SceneChoice) => void;
   setCommunityAge: (communityId: string, age: string | null) => void;
   createCommunity: (draft: { name: string; description: string; open: boolean; values: string[]; ageRange: string | null }) => string;
   showToast: (message: string) => void;
@@ -86,7 +88,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           Array.isArray(parsed.wantedTypes) &&
           parsed.events.every((event) => event.stats && event.eventType)
         ) {
-          setState(parsed);
+          setState({ ...parsed, scene: normalizeSceneChoice(parsed.scene) });
         }
       }
     } catch {
@@ -573,6 +575,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       setPreferredAge: (age) => {
         setState((current) => ({ ...current, preferredAge: age && age.trim() ? age.trim() : null }));
+      },
+      setScene: (scene) => {
+        setState((current) => (current.scene === scene ? current : { ...current, scene }));
       },
       setCommunityAge: (communityId, age) => {
         setState((current) => ({
