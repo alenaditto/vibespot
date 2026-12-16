@@ -20,10 +20,13 @@ export function Art({
   art,
   className,
   children,
+  hideWord = false,
 }: {
   art: ArtTheme;
   className?: string;
   children?: ReactNode;
+  /** Hide the atmospheric word when a date (or another mark) owns the top of the card. */
+  hideWord?: boolean;
 }) {
   return (
     <div
@@ -32,7 +35,9 @@ export function Art({
     >
       <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full opacity-80" style={{ background: art.glow }} />
       <div className="absolute -left-10 bottom-6 h-28 w-28 rounded-full bg-white/25" />
-      <div className="absolute left-3 top-2 text-4xl font-extrabold tracking-tight text-white/80">{art.word}</div>
+      {hideWord ? null : (
+        <div className="absolute left-3 top-2 text-4xl font-extrabold tracking-tight text-white/80">{art.word}</div>
+      )}
       <div className="absolute right-3 top-3 text-5xl leading-none drop-shadow-sm">{art.emoji}</div>
       {children}
     </div>

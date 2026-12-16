@@ -44,6 +44,53 @@ export function formatClock(iso: string): string {
   }).format(new Date(iso));
 }
 
+export interface SpotlightDate {
+  /** today and tomorrow use a word; other days use the calendar number. */
+  mode: "today" | "tomorrow" | "day";
+  /** «сегодня», «завтра», or the day of month. */
+  lead: string;
+  day: string;
+  month: string;
+  weekday: string;
+  time: string;
+  label: string;
+}
+
+function moscowDateParts(iso: string): { day: string; month: string; weekday: string; time: string } {
+  const parts = new Intl.DateTimeFormat("ru-RU", {
+    timeZone: MOSCOW,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).formatToParts(new Date(iso));
+  const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  const hour = pick("hour");
+  const minute = pick("minute");
+  return {
+    day: pick("day"),
+    month: pick("month"),
+    weekday: pick("weekday"),
+    time: `${hour}:${minute}`,
+  };
+}
+
+/** Glanceable date for an event card. Relative words only for today and tomorrow. */
+export function spotlightDate(iso: string, now = new Date()): SpotlightDate {
+  const { day, month, weekday, time } = moscowDateParts(iso);
+  const key = moscowDayKey(iso);
+  const today = moscowDayKey(now.toISOString());
+  const tomorrow = moscowDayKey(new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString());
+  const mode = key === today ? "today" : key === tomorrow ? "tomorrow" : "day";
+  const lead = mode === "today" ? "сегодня" : mode === "tomorrow" ? "завтра" : day;
+  const label =
+    mode === "day"
+      ? `${day} ${month}, ${weekday}, ${time}`
+      : `${lead}, ${day} ${month}, ${weekday}, ${time}`;
+  return { mode, lead, day, month, weekday, time, label };
+}
+
 export function plural(n: number, one: string, few: string, many: string): string {
   const m10 = n % 10;
   const m100 = n % 100;
