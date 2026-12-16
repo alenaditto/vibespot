@@ -51,3 +51,5 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
 Без них `getSupabase()` возвращает `null`, и интерфейс остаётся на локальных данных. Не подключайте service role в браузер: он обошёл бы RLS и показал бы имениннику брони.
+
+<!-- Redeploy to GitHub Pages: 2026-12-16 -->
